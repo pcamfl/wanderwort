@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WanderWort: Y11 German Revision</title>
+    <style>
+        /* --- CORE STYLES --- */
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #1d4ed8;
+            --bg: #f0f9ff;
+            --text: #0f172a;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#bae6fd 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Responsive Container */
+        #app-container {
+            width: 100%;
+            max-width: 600px;
+            height: 100%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+        }
+
+        @media (min-width: 600px) {
+            #app-container {
+                height: 95vh;
+                margin: auto;
+                border-radius: 24px;
+                border: 1px solid #e2e8f0;
+            }
+        }
+
+        /* Typography */
+        h1, h2, h3 { margin: 0; }
+        .font-display { font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; letter-spacing: -0.02em; }
+
+        /* Header */
+        header {
+            height: 64px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: white;
+            z-index: 10;
+        }
+        
+        .logo { font-weight: 900; font-size: 1.25rem; color: #0f172a; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .xp-badge {
+            background: #fffbeb; color: #b45309; padding: 6px 14px; border-radius: 99px;
+            font-weight: 800; font-size: 0.9rem; border: 2px solid #fef3c7; display: flex; align-items: center; gap: 6px;
+        }
+
+        /* Content Area */
+        #main-content { flex: 1; overflow-y: auto; position: relative; background: #f8fafc; }
+
+        /* MENU VIEWS */
+        .hero-header {
+            background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; padding: 32px 24px;
+            border-radius: 0 0 24px 24px; box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.4); margin-bottom: 24px;
+        }
+
+        .topic-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px 40px 20px; }
+
+        .topic-card {
+            background: white; padding: 16px; border-radius: 16px; border: 2px solid #f1f5f9;
+            display: flex; align-items: center; gap: 16px; cursor: pointer; transition: all 0.1s;
+        }
+        .topic-card:active { transform: scale(0.98); background: #f8fafc; }
+        
+        .topic-icon {
+            width: 56px; height: 56px; border-radius: 14px; background: #eff6ff;
+            color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 28px;
+        }
+
+        /* GAME VIEWS */
+        .game-layout { height: 100%; display: flex; flex-direction: column; }
+        .progress-area { background: white; padding: 16px 24px; border-bottom: 1px solid #e2e8f0; }
+        .progress-bar { height: 8px; background: #f1f5f9; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { height: 100%; background: #2563eb; width: 0%; transition: width 0.3s ease-out; }
+
+        .card-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+
+        .flashcard {
+            background: white; width: 100%; max-width: 400px; border-radius: 24px; padding: 32px;
+            text-align: center; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.08); border-bottom: 6px solid #e2e8f0;
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative; overflow: hidden;
+        }
+
+        /* Correction Overlay inside Flashcard */
+        .correction-overlay {
+            position: absolute; inset: 0; background: white; z-index: 20;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px; animation: slideUp 0.3s ease-out;
+        }
+
+        /* Dynamic Content Elements */
+        .big-emoji { font-size: 5rem; margin-bottom: 16px; display: inline-block; }
+        .word-de { font-size: 2rem; font-weight: 800; margin-bottom: 4px; line-height: 1.2; }
+        .word-en { font-size: 1.2rem; color: #64748b; font-style: italic; margin-bottom: 32px; }
+
+        /* Gender Colors */
+        .g-m { color: #2563eb; } .g-f { color: #dc2626; } .g-n { color: #16a34a; } .g-pl { color: #ca8a04; }
+
+        /* Controls */
+        .btn {
+            width: 100%; padding: 16px; border-radius: 14px; border: none; font-size: 1.1rem; font-weight: 700;
+            cursor: pointer; transition: transform 0.1s; position: relative;
+        }
+        .btn:active { transform: translateY(2px); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; border-bottom-width: 4px !important; margin-top: 0 !important; }
+
+        .btn-primary { background: #2563eb; color: white; border-bottom: 4px solid #1d4ed8; }
+        .btn-primary:active { border-bottom: 0; margin-top: 4px; }
+
+        .btn-opt { background: white; border: 2px solid #e2e8f0; color: #334155; margin-bottom: 12px; border-bottom-width: 4px; }
+        .btn-opt:active { border-bottom-width: 2px; margin-top: 2px; }
+        
+        .btn-revive { background: #10b981; color: white; border-bottom: 4px solid #059669; margin-bottom: 12px; }
+        .btn-revive:active { border-bottom: 0; margin-top: 4px; }
+        
+        .btn-quit { background: #cbd5e1; color: #475569; border-bottom: 4px solid #94a3b8; }
+        .btn-quit:active { border-bottom: 0; margin-top: 4px; }
+
+        .correct { background: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; }
+        .wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #7f1d1d !important; animation: shake 0.4s; }
+
+        .game-input {
+            width: 100%; padding: 16px; font-size: 1.4rem; text-align: center;
+            border: 3px solid #e2e8f0; border-radius: 14px; margin-bottom: 24px; outline: none; font-weight: bold;
+        }
+        .game-input:focus { border-color: #2563eb; }
+
+        /* Full Screen Overlays */
+        .fs-overlay { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; }
+        
+        .game-over-screen {
+            background: #1e293b; color: white; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 32px; text-align: center;
+        }
+
+        /* Animations */
+        @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes slideUp { 0% { transform: translateY(20px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-6px);} 75% {transform: translateX(6px);} }
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    
+    <header>
+        <div class="logo" onclick="App.goHome()">🏔️ WanderWort</div>
+        <div class="xp-badge">⚡ <span id="xp-display">0</span></div>
+    </header>
+
+    <div id="main-content">
+        <!-- View 1: Dashboard -->
+        <div id="view-dashboard">
+            <div class="hero-header">
+                <h1 style="font-size: 2rem; margin-bottom: 8px;">Willkommen!</h1>
+                <p style="opacity: 0.9; font-size: 1.1rem;">Let's pack your backpack for the exams.</p>
+                
+                <div style="margin-top: 24px; display: flex; gap: 12px;">
+                    <div style="background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 12px;">
+                        <small style="text-transform: uppercase; opacity: 0.8; font-size: 0.7rem; font-weight: bold;">Rank</small>
+                        <div style="font-weight: bold;" id="rank-display">Wanderer</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 12px;">
+                        <small style="text-transform: uppercase; opacity: 0.8; font-size: 0.7rem; font-weight: bold;">Next Goal</small>
+                        <div style="font-weight: bold;">500 XP</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="padding: 0 24px 16px 24px; color: #64748b; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Select a Topic</h3>
+            <div class="topic-grid" id="topic-list"></div>
+        </div>
+
+        <!-- View 2: Game -->
+        <div id="view-game" class="hidden game-layout">
+            <div class="progress-area">
+                <div style="display: flex; justify-content: space-between; font-weight: bold; color: #64748b; font-size: 0.9rem;">
+                    <span id="topic-label">Topic</span>
+                    <span id="progress-label">0/0</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <div style="margin-top: 8px; display: flex; gap: 4px; color: #ef4444;" id="hearts-display">❤️❤️❤️</div>
+            </div>
+            
+            <div class="card-stage">
+                <div id="card-container" class="flashcard">
+                    <!-- Game Content Injected Here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OVERLAY: Game Over -->
+    <div id="game-over-overlay" class="hidden fs-overlay game-over-screen">
+        <div style="font-size: 5rem; margin-bottom: 16px;">🚑</div>
+        <h2 style="font-size: 2.5rem; margin-bottom: 8px; font-weight: 900; color: #ef4444;">Oh nein!</h2>
+        <p style="margin-bottom: 32px; color: #cbd5e1; max-width: 300px; line-height: 1.5;">You have run out of energy. The mountain rescue team is here.</p>
+        
+        <div style="width: 100%; max-width: 320px;">
+            <button id="btn-revive" class="btn btn-revive" onclick="GameOver.revive()">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <span>☕ Drink Hot Chocolate</span>
+                </div>
+                <div style="font-size: 0.8rem; opacity: 0.9; font-weight: normal; margin-top: 2px;">Cost: 50 XP • Restores Hearts</div>
+            </button>
+            
+            <button class="btn btn-quit" onclick="App.goHome()">Give Up (Return to Base)</button>
+        </div>
+        <div id="revive-msg" style="margin-top: 16px; color: #f87171; font-size: 0.9rem; min-height: 1.2rem;"></div>
+    </div>
+
+    <!-- OVERLAY: Bakery -->
+    <div id="bakery-overlay" class="hidden fs-overlay">
+        <div style="background: #9a3412; color: white; padding: 16px; text-align: center; font-weight: bold; font-size: 1.2rem;">🥨 Brezel Meister</div>
+        <div id="bakery-game-area" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #292524; color: white;">
+            <!-- Bakery Game Logic -->
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* --- VOCABULARY DATABASE --- */
+const DATA = {
+    school: {
+        title: "Zurück zur Schule", icon: "🎒",
+        words: [
+            { de: "der Kuli", en: "pen", gender: "m", icon: "🖊️" },
+            { de: "die Schultasche", en: "school bag", gender: "f", icon: "🎒" },
+            { de: "das Heft", en: "exercise book", gender: "n", icon: "📓" },
+            { de: "das Buch", en: "textbook", gender: "n", icon: "📚" },
+            { de: "der Stundenplan", en: "timetable", gender: "m", icon: "📅" },
+            { de: "die Pause", en: "break", gender: "f", icon: "🥪" },
+            { de: "die Schuluniform", en: "school uniform", gender: "f", icon: "👔" },
+            { de: "die Krawatte", en: "tie", gender: "f", icon: "🎗️" },
+            { de: "das Fach", en: "subject", gender: "n", icon: "📐" },
+            { de: "Mathe", en: "Maths", gender: "n", icon: "➗" },
+            { de: "Deutsch", en: "German", gender: "n", icon: "🇩🇪" },
+            { de: "Kunst", en: "Art", gender: "f", icon: "🎨" },
+            { de: "Sport", en: "PE/Sport", gender: "m", icon: "⚽" },
+            { de: "Geschichte", en: "History", gender: "f", icon: "📜" },
+            { de: "Naturwissenschaften", en: "Sciences", gender: "f", icon: "🔬" },
+            { de: "die Kantine", en: "canteen", gender: "f", icon: "🍽️" },
+            { de: "die Hausaufgaben", en: "homework", gender: "f", icon: "📝" },
+            { de: "der Lehrer", en: "male teacher", gender: "m", icon: "👨‍🏫" },
+            { de: "die Lehrerin", en: "female teacher", gender: "f", icon: "👩‍🏫" },
+            { de: "lernen", en: "to learn", gender: "", icon: "🧠" },
+            { de: "schreiben", en: "to write", gender: "", icon: "✍️" },
+            { de: "langweilig", en: "boring", gender: "", icon: "😴" },
+            { de: "interessant", en: "interesting", gender: "", icon: "🤩" },
+            { de: "nützlich", en: "useful", gender: "", icon: "🛠️" },
+            { de: "schwierig", en: "difficult", gender: "", icon: "😰" }
+        ]
+    },
+    leisure: {
+        title: "Endlich Freizeit", icon: "🎮",
+        words: [
+            { de: "das Handy", en: "mobile phone", gender: "n", icon: "📱" },
+            { de: "der Computer", en: "computer", gender: "m", icon: "💻" },
+            { de: "die sozialen Medien", en: "social media", gender: "f", icon: "👍" },
+            { de: "herunterladen", en: "to download", gender: "", icon: "⬇️" },
+            { de: "das Wochenende", en: "weekend", gender: "n", icon: "🎉" },
+            { de: "die Sendung", en: "TV programme", gender: "f", icon: "📺" },
+            { de: "fernsehen", en: "to watch TV", gender: "", icon: "👀" },
+            { de: "lesen", en: "to read", gender: "", icon: "📖" },
+            { de: "das Buch", en: "book", gender: "n", icon: "📕" },
+            { de: "Musik hören", en: "to listen to music", gender: "", icon: "🎧" },
+            { de: "ins Kino gehen", en: "to go to the cinema", gender: "", icon: "🍿" },
+            { de: "einkaufen gehen", en: "to go shopping", gender: "", icon: "🛍️" },
+            { de: "das Einkaufszentrum", en: "shopping centre", gender: "n", icon: "🏬" },
+            { de: "spazieren gehen", en: "to go for a walk", gender: "", icon: "🚶" },
+            { de: "Sport treiben", en: "to do sport", gender: "", icon: "🏃" },
+            { de: "Fußball", en: "football", gender: "m", icon: "⚽" },
+            { de: "schwimmen", en: "to swim", gender: "", icon: "🏊" },
+            { de: "tanzen", en: "to dance", gender: "", icon: "💃" },
+            { de: "Freunde treffen", en: "to meet friends", gender: "", icon: "🤝" },
+            { de: "das Hobby", en: "hobby", gender: "n", icon: "🧩" },
+            { de: "malen", en: "to paint", gender: "", icon: "🖌️" },
+            { de: "singen", en: "to sing", gender: "", icon: "🎤" },
+            { de: "spielen", en: "to play", gender: "", icon: "🎲" },
+            { de: "spannend", en: "exciting", gender: "", icon: "⚡" },
+            { de: "lustig", en: "funny", gender: "", icon: "😂" }
+        ]
+    },
+    festivals: {
+        title: "Meine Welt (Feste)", icon: "🎄",
+        words: [
+            { de: "das Fest", en: "festival/celebration", gender: "n", icon: "🎊" },
+            { de: "feiern", en: "to celebrate", gender: "", icon: "🥳" },
+            { de: "der Geburtstag", en: "birthday", gender: "m", icon: "🎂" },
+            { de: "Weihnachten", en: "Christmas", gender: "n", icon: "🎄" },
+            { de: "Ostern", en: "Easter", gender: "n", icon: "🐰" },
+            { de: "Silvester", en: "New Year's Eve", gender: "m", icon: "🎆" },
+            { de: "die Party", en: "party", gender: "f", icon: "🎈" },
+            { de: "das Geschenk", en: "present/gift", gender: "n", icon: "🎁" },
+            { de: "einladen", en: "to invite", gender: "", icon: "📩" },
+            { de: "die Karte", en: "card", gender: "f", icon: "✉️" },
+            { de: "der Kuchen", en: "cake", gender: "m", icon: "🍰" },
+            { de: "essen", en: "to eat", gender: "", icon: "🍽️" },
+            { de: "trinken", en: "to drink", gender: "", icon: "🥤" },
+            { de: "die Familie", en: "family", gender: "f", icon: "👨‍👩‍👧‍👦" },
+            { de: "die Eltern", en: "parents", gender: "pl", icon: "👫" },
+            { de: "der Bruder", en: "brother", gender: "m", icon: "👦" },
+            { de: "die Schwester", en: "sister", gender: "f", icon: "👧" },
+            { de: "die Freunde", en: "friends", gender: "pl", icon: "👯" },
+            { de: "zusammen", en: "together", gender: "", icon: "🫂" },
+            { de: "Spaß haben", en: "to have fun", gender: "", icon: "😄" },
+            { de: "die Tradition", en: "tradition", gender: "f", icon: "🕯️" },
+            { de: "die Hochzeit", en: "wedding", gender: "f", icon: "💍" },
+            { de: "der Markt", en: "market", gender: "m", icon: "🏪" },
+            { de: "besuchen", en: "to visit", gender: "", icon: "👋" },
+            { de: "schenken", en: "to give (a gift)", gender: "", icon: "🤲" }
+        ]
+    },
+    health: {
+        title: "Bleib gesund", icon: "🍎",
+        words: [
+            { de: "die Gesundheit", en: "health", gender: "f", icon: "❤️" },
+            { de: "krank", en: "ill/sick", gender: "", icon: "🤢" },
+            { de: "gesund", en: "healthy", gender: "", icon: "🥗" },
+            { de: "die Schmerzen", en: "pains/aches", gender: "pl", icon: "😖" },
+            { de: "Kopfschmerzen", en: "headache", gender: "pl", icon: "🤕" },
+            { de: "Bauchschmerzen", en: "stomach ache", gender: "pl", icon: "🤰" },
+            { de: "der Arzt", en: "male doctor", gender: "m", icon: "👨‍⚕️" },
+            { de: "das Krankenhaus", en: "hospital", gender: "n", icon: "🏥" },
+            { de: "das Fieber", en: "fever", gender: "n", icon: "🌡️" },
+            { de: "die Medizin", en: "medicine", gender: "f", icon: "💊" },
+            { de: "der Husten", en: "cough", gender: "m", icon: "😮‍💨" },
+            { de: "der Schnupfen", en: "cold (runny nose)", gender: "m", icon: "🤧" },
+            { de: "das Bein", en: "leg", gender: "n", icon: "🦵" },
+            { de: "der Arm", en: "arm", gender: "m", icon: "💪" },
+            { de: "der Kopf", en: "head", gender: "m", icon: "🙆" },
+            { de: "der Rücken", en: "back", gender: "m", icon: "🔙" },
+            { de: "müde", en: "tired", gender: "", icon: "🥱" },
+            { de: "gefährlich", en: "dangerous", gender: "", icon: "⚠️" },
+            { de: "der Unfall", en: "accident", gender: "m", icon: "🚑" },
+            { de: "das Obst", en: "fruit", gender: "n", icon: "🍇" },
+            { de: "das Gemüse", en: "vegetables", gender: "n", icon: "🥦" },
+            { de: "Wasser trinken", en: "to drink water", gender: "", icon: "💧" },
+            { de: "schlafen", en: "to sleep", gender: "", icon: "🛌" },
+            { de: "fit bleiben", en: "to stay fit", gender: "", icon: "🏋️" },
+            { de: "rauchen", en: "to smoke", gender: "", icon: "🚬" }
+        ]
+    },
+    home: {
+        title: "Meine Ecke (Home)", icon: "🏠",
+        words: [
+            { de: "das Haus", en: "house", gender: "n", icon: "🏠" },
+            { de: "die Wohnung", en: "flat/apartment", gender: "f", icon: "🏢" },
+            { de: "das Zimmer", en: "room", gender: "n", icon: "🚪" },
+            { de: "das Wohnzimmer", en: "living room", gender: "n", icon: "🛋️" },
+            { de: "das Schlafzimmer", en: "bedroom", gender: "n", icon: "🛏️" },
+            { de: "die Küche", en: "kitchen", gender: "f", icon: "🍳" },
+            { de: "das Badezimmer", en: "bathroom", gender: "n", icon: "🛁" },
+            { de: "der Garten", en: "garden", gender: "m", icon: "🌻" },
+            { de: "der Balkon", en: "balcony", gender: "m", icon: "🏙️" },
+            { de: "die Garage", en: "garage", gender: "f", icon: "🚗" },
+            { de: "wohnen", en: "to live", gender: "", icon: "📍" },
+            { de: "die Stadt", en: "town/city", gender: "f", icon: "🌆" },
+            { de: "das Dorf", en: "village", gender: "n", icon: "🏡" },
+            { de: "auf dem Land", en: "in the countryside", gender: "", icon: "🚜" },
+            { de: "das Bett", en: "bed", gender: "n", icon: "🛌" },
+            { de: "der Tisch", en: "table", gender: "m", icon: "🪑" },
+            { de: "der Stuhl", en: "chair", gender: "m", icon: "💺" },
+            { de: "der Schrank", en: "cupboard/wardrobe", gender: "m", icon: "🚪" },
+            { de: "das Fenster", en: "window", gender: "n", icon: "🪟" },
+            { de: "die Wand", en: "wall", gender: "f", icon: "🧱" },
+            { de: "der Fernseher", en: "TV set", gender: "m", icon: "📺" },
+            { de: "das Sofa", en: "sofa", gender: "n", icon: "🛋️" },
+            { de: "klein", en: "small", gender: "", icon: "🤏" },
+            { de: "groß", en: "big", gender: "", icon: "🐘" },
+            { de: "gemütlich", en: "cosy", gender: "", icon: "🧸" }
+        ]
+    },
+    holidays: {
+        title: "Schöne Ferien", icon: "✈️",
+        words: [
+            { de: "der Urlaub", en: "holiday", gender: "m", icon: "🏖️" },
+            { de: "die Ferien", en: "school holidays", gender: "pl", icon: "📅" },
+            { de: "reisen", en: "to travel", gender: "", icon: "🧳" },
+            { de: "das Flugzeug", en: "plane", gender: "n", icon: "✈️" },
+            { de: "der Zug", en: "train", gender: "m", icon: "🚆" },
+            { de: "das Auto", en: "car", gender: "n", icon: "🚗" },
+            { de: "das Hotel", en: "hotel", gender: "n", icon: "🏨" },
+            { de: "der Campingplatz", en: "campsite", gender: "m", icon: "⛺" },
+            { de: "das Zelt", en: "tent", gender: "n", icon: "⛺" },
+            { de: "übernachten", en: "to stay overnight", gender: "", icon: "😴" },
+            { de: "der Strand", en: "beach", gender: "m", icon: "🏖️" },
+            { de: "das Meer", en: "sea", gender: "n", icon: "🌊" },
+            { de: "die Berge", en: "mountains", gender: "pl", icon: "⛰️" },
+            { de: "wandern", en: "to hike", gender: "", icon: "🥾" },
+            { de: "die Sehenswürdigkeit", en: "sight/attraction", gender: "f", icon: "🗽" },
+            { de: "besichtigen", en: "to visit (sights)", gender: "", icon: "📸" },
+            { de: "der Koffer", en: "suitcase", gender: "m", icon: "🧳" },
+            { de: "der Reisepass", en: "passport", gender: "m", icon: "🛂" },
+            { de: "reservieren", en: "to reserve", gender: "", icon: "🛎️" },
+            { de: "das Ausland", en: "abroad", gender: "n", icon: "🌍" },
+            { de: "die Fahrkarte", en: "ticket", gender: "f", icon: "🎫" },
+            { de: "das Wetter", en: "weather", gender: "n", icon: "☀️" },
+            { de: "heiß", en: "hot", gender: "", icon: "🥵" },
+            { de: "sonnig", en: "sunny", gender: "", icon: "😎" },
+            { de: "das Souvenir", en: "souvenir", gender: "n", icon: "🗿" }
+        ]
+    },
+    environment: {
+        title: "Unsere Welt", icon: "🌍",
+        words: [
+            { de: "die Umwelt", en: "environment", gender: "f", icon: "🌍" },
+            { de: "die Natur", en: "nature", gender: "f", icon: "🌿" },
+            { de: "schützen", en: "to protect", gender: "", icon: "🛡️" },
+            { de: "verschmutzen", en: "to pollute", gender: "", icon: "🌫️" },
+            { de: "der Müll", en: "rubbish", gender: "m", icon: "🗑️" },
+            { de: "das Plastik", en: "plastic", gender: "n", icon: "🥤" },
+            { de: "das Papier", en: "paper", gender: "n", icon: "📰" },
+            { de: "das Glas", en: "glass", gender: "n", icon: "🍾" },
+            { de: "recyceln", en: "to recycle", gender: "", icon: "♻️" },
+            { de: "trennen", en: "to separate", gender: "", icon: "🚮" },
+            { de: "die Luftverschmutzung", en: "air pollution", gender: "f", icon: "🏭" },
+            { de: "der Klimawandel", en: "climate change", gender: "m", icon: "🌡️" },
+            { de: "die Energie", en: "energy", gender: "f", icon: "⚡" },
+            { de: "sparen", en: "to save", gender: "", icon: "💰" },
+            { de: "das Wasser", en: "water", gender: "n", icon: "💧" },
+            { de: "der Strom", en: "electricity", gender: "m", icon: "🔌" },
+            { de: "der Wald", en: "forest", gender: "m", icon: "🌲" },
+            { de: "der Baum", en: "tree", gender: "m", icon: "🌳" },
+            { de: "das Tier", en: "animal", gender: "n", icon: "🦊" },
+            { de: "aussterben", en: "to die out", gender: "", icon: "💀" },
+            { de: "sauber", en: "clean", gender: "", icon: "✨" },
+            { de: "schmutzig", en: "dirty", gender: "", icon: "💩" },
+            { de: "das Problem", en: "problem", gender: "n", icon: "❗" },
+            { de: "die Lösung", en: "solution", gender: "f", icon: "💡" },
+            { de: "umweltfreundlich", en: "eco-friendly", gender: "", icon: "🌱" }
+        ]
+    },
+    future: {
+        title: "Zukunft & Arbeit", icon: "🚀",
+        words: [
+            { de: "die Zukunft", en: "future", gender: "f", icon: "🔮" },
+            { de: "der Beruf", en: "job/profession", gender: "m", icon: "💼" },
+            { de: "die Arbeit", en: "work", gender: "f", icon: "🔨" },
+            { de: "der Job", en: "job", gender: "m", icon: "👷" },
+            { de: "arbeiten", en: "to work", gender: "", icon: "🏗️" },
+            { de: "das Geld", en: "money", gender: "n", icon: "💶" },
+            { de: "verdienen", en: "to earn", gender: "", icon: "💸" },
+            { de: "reich", en: "rich", gender: "", icon: "💎" },
+            { de: "arm", en: "poor", gender: "", icon: "🕳️" },
+            { de: "die Schule", en: "school", gender: "f", icon: "🏫" },
+            { de: "das Abitur", en: "A-Levels", gender: "n", icon: "🎓" },
+            { de: "studieren", en: "to study (uni)", gender: "", icon: "📖" },
+            { de: "die Universität", en: "university", gender: "f", icon: "🏛️" },
+            { de: "die Ausbildung", en: "apprenticeship", gender: "f", icon: "🛠️" },
+            { de: "der Chef", en: "boss", gender: "m", icon: "👔" },
+            { de: "der Kollege", en: "colleague", gender: "m", icon: "👥" },
+            { de: "das Büro", en: "office", gender: "n", icon: "🗄️" },
+            { de: "planen", en: "to plan", gender: "", icon: "🗓️" },
+            { de: "werden", en: "to become", gender: "", icon: "🦋" },
+            { de: "der Traum", en: "dream", gender: "m", icon: "💭" },
+            { de: "Arzt werden", en: "to become a doctor", gender: "", icon: "👨‍⚕️" },
+            { de: "Ingenieur", en: "engineer", gender: "m", icon: "⚙️" },
+            { de: "Lehrer", en: "teacher", gender: "m", icon: "👨‍🏫" },
+            { de: "im Ausland arbeiten", en: "to work abroad", gender: "", icon: "🌍" },
+            { de: "Karriere machen", en: "to have a career", gender: "", icon: "📈" }
+        ]
+    }
+};
+
+/* --- APP STATE --- */
+let State = {
+    xp: 0,
+    currentTopicId: null,
+    queue: [],
+    currentIndex: 0,
+    hearts: 3,
+    isPaused: false,
+    
+    load: function() {
+        try { this.xp = parseInt(localStorage.getItem('ww_xp') || '0'); } catch(e) {}
+        this.updateRankUI();
+    },
+    
+    saveXP: function(amount) {
+        this.xp += amount;
+        try { localStorage.setItem('ww_xp', this.xp); } catch(e) {}
+        this.updateRankUI();
+    },
+
+    updateRankUI: function() {
+        document.getElementById('xp-display').textContent = this.xp;
+        let r = "Wanderer";
+        if(this.xp > 500) r = "Kletterer";
+        if(this.xp > 1500) r = "Bergsteiger";
+        if(this.xp > 3000) r = "Alpenmeister";
+        document.getElementById('rank-display').textContent = r;
+    }
+};
+
+/* --- CONTROLLER --- */
+const App = {
+    init: function() {
+        State.load();
+        this.renderTopics();
+        this.goHome();
+    },
+
+    renderTopics: function() {
+        const container = document.getElementById('topic-list');
+        container.innerHTML = '';
+        Object.keys(DATA).forEach(key => {
+            const t = DATA[key];
+            const div = document.createElement('div');
+            div.className = 'topic-card';
+            div.innerHTML = `
+                <div class="topic-icon">${t.icon}</div>
+                <div style="flex:1;">
+                    <div style="font-weight:800; color:#334155;">${t.title}</div>
+                    <div style="font-size:0.8rem; color:#94a3b8; font-weight:600;">${t.words.length} Wörter</div>
+                </div>
+                <div style="color:#cbd5e1; font-weight:bold; font-size:1.2rem;">→</div>
+            `;
+            div.onclick = () => Game.start(key);
+            container.appendChild(div);
+        });
+    },
+
+    goHome: function() {
+        document.getElementById('view-dashboard').classList.remove('hidden');
+        document.getElementById('view-game').classList.add('hidden');
+        document.getElementById('bakery-overlay').classList.add('hidden');
+        document.getElementById('game-over-overlay').classList.add('hidden');
+    }
+};
+
+/* --- GAME ENGINE --- */
+const Game = {
+    start: function(topicId) {
+        State.currentTopicId = topicId;
+        State.hearts = 3;
+        State.currentIndex = 0;
+        State.isPaused = false;
+        
+        const rawWords = DATA[topicId].words;
+        const learnPhase = rawWords.map(w => ({...w, mode: 'learn'}));
+        const quizPhase = rawWords.map(w => {
+            const modes = ['mcq', 'scramble', 'input'];
+            const m = modes[Math.floor(Math.random() * modes.length)];
+            return {...w, mode: m};
+        });
+        
+        State.queue = [];
+        const chunkSize = 5;
+        for (let i = 0; i < rawWords.length; i += chunkSize) {
+            const learnChunk = learnPhase.slice(i, i + chunkSize);
+            const quizChunk = quizPhase.slice(i, i + chunkSize).sort(() => Math.random() - 0.5);
+            State.queue.push(...learnChunk, ...quizChunk);
+        }
+
+        document.getElementById('view-dashboard').classList.add('hidden');
+        document.getElementById('view-game').classList.remove('hidden');
+        this.render();
+    },
+
+    render: function() {
+        // Progress
+        const topic = DATA[State.currentTopicId];
+        document.getElementById('topic-label').textContent = topic.title;
+        document.getElementById('progress-label').textContent = `${State.currentIndex}/${State.queue.length}`;
+        const pct = (State.currentIndex / State.queue.length) * 100;
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+
+        // Hearts
+        let heartsHTML = '';
+        for(let i=0; i<3; i++) {
+            heartsHTML += i < State.hearts ? '❤️' : '<span style="filter:grayscale(1); opacity:0.3">❤️</span>';
+        }
+        document.getElementById('hearts-display').innerHTML = heartsHTML;
+
+        if(State.hearts <= 0) {
+            GameOver.start();
+            return;
+        }
+        
+        if(State.currentIndex >= State.queue.length) {
+            Bakery.start();
+            return;
+        }
+
+        // Render Card
+        const cardData = State.queue[State.currentIndex];
+        const container = document.getElementById('card-container');
+        container.innerHTML = ''; 
+        
+        container.classList.remove('flashcard');
+        void container.offsetWidth; 
+        container.classList.add('flashcard');
+
+        if (cardData.mode === 'learn') this.renderLearn(container, cardData);
+        else if (cardData.mode === 'mcq') this.renderMCQ(container, cardData);
+        else if (cardData.mode === 'scramble') this.renderScramble(container, cardData);
+        else if (cardData.mode === 'input') this.renderInput(container, cardData);
+    },
+
+    renderLearn: function(el, data) {
+        const gClass = data.gender === 'm' ? 'g-m' : data.gender === 'f' ? 'g-f' : data.gender === 'n' ? 'g-n' : '';
+        el.innerHTML = `
+            <div class="big-emoji animate-float">${data.icon}</div>
+            <div class="word-de ${gClass}">${data.de}</div>
+            <div class="word-en">${data.en}</div>
+            <button class="btn btn-primary" onclick="Game.next(5)">Merken! (Got it)</button>
+        `;
+    },
+
+    renderMCQ: function(el, data) {
+        const allWords = DATA[State.currentTopicId].words;
+        const distractors = allWords.filter(w => w.de !== data.de).sort(() => Math.random() - 0.5).slice(0, 3);
+        const options = [data, ...distractors].sort(() => Math.random() - 0.5);
+
+        let html = `<div class="big-emoji">${data.icon}</div>
+                    <div style="margin-bottom:20px; font-weight:bold; color:#94a3b8; text-transform:uppercase; font-size:0.8rem; letter-spacing:1px;">Was ist das?</div>`;
+        
+        options.forEach(opt => {
+            html += `<button class="btn btn-opt" onclick="Game.checkMCQ(this, '${opt.de}', '${data.de}')">${opt.de}</button>`;
+        });
+        el.innerHTML = html;
+    },
+
+    renderInput: function(el, data) {
+        el.innerHTML = `
+            <div class="big-emoji">${data.icon}</div>
+            <div class="word-en">${data.en}</div>
+            <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">(Articles optional)</div>
+            <input type="text" id="inp-guess" class="game-input" placeholder="Auf Deutsch..." autocomplete="off">
+            <button class="btn btn-primary" onclick="Game.checkInput('${data.de}')">Check</button>
+        `;
+        setTimeout(() => document.getElementById('inp-guess').focus(), 100);
+    },
+
+    renderScramble: function(el, data) {
+        const clean = data.de.replace(/^(der|die|das)\s+/i, ''); 
+        const letters = clean.split('').sort(() => Math.random() - 0.5);
+        const article = data.de.split(' ')[0];
+        const hasArticle = ['der','die','das'].includes(article.toLowerCase());
+
+        el.innerHTML = `
+            <div class="big-emoji">${data.icon}</div>
+            <div class="word-en">${data.en}</div>
+            ${hasArticle ? `<div style="font-weight:bold; color:#64748b; margin-bottom:8px;">${article} ...</div>` : ''}
+            
+            <div id="scramble-slots" style="display:flex; justify-content:center; gap:4px; min-height:50px; margin-bottom:20px; flex-wrap:wrap;"></div>
+            
+            <div id="letter-bank" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:24px;">
+                ${letters.map((l, i) => `<button class="btn btn-opt" style="width:40px; height:40px; padding:0; margin:0;" onclick="Game.moveLetter(this)">${l}</button>`).join('')}
+            </div>
+            
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-opt" style="width:auto;" onclick="Game.resetScramble()">❌</button>
+                <button class="btn btn-primary" onclick="Game.checkScramble('${clean}')">Check</button>
+            </div>
+        `;
+        this._currentScrambleHTML = el.innerHTML;
+    },
+
+    /* --- LOGIC --- */
+    next: function(points) {
+        State.saveXP(points);
+        State.currentIndex++;
+        this.render();
+    },
+
+    fail: function() {
+        // 1. Deduct Heart
+        State.hearts--;
+        // 2. Re-queue logic is handled in showCorrection now
+        // 3. Render UI update immediately for hearts
+        let heartsHTML = '';
+        for(let i=0; i<3; i++) heartsHTML += i < State.hearts ? '❤️' : '<span style="filter:grayscale(1); opacity:0.3">❤️</span>';
+        document.getElementById('hearts-display').innerHTML = heartsHTML;
+        
+        if(State.hearts <= 0) {
+            GameOver.start();
+        } else {
+            // Show Correction before moving on
+            const currentCard = State.queue[State.currentIndex];
+            this.showCorrection(currentCard);
+        }
+    },
+    
+    showCorrection: function(data) {
+        // Create overlay
+        const overlay = document.createElement('div');
+        overlay.className = 'correction-overlay';
+        
+        const gClass = data.gender === 'm' ? 'g-m' : data.gender === 'f' ? 'g-f' : data.gender === 'n' ? 'g-n' : '';
+        
+        overlay.innerHTML = `
+            <div style="font-size:3rem; margin-bottom:16px;">${data.icon}</div>
+            <h2 style="color:#ef4444; margin-bottom:8px;">Nicht ganz! (Not quite)</h2>
+            <div style="font-size:0.9rem; color:#64748b; margin-bottom:16px;">The correct answer is:</div>
+            <div class="word-de ${gClass}" style="margin-bottom:32px;">${data.de}</div>
+            <button class="btn btn-primary" onclick="Game.closeCorrection()">Got it (Try again later)</button>
+        `;
+        
+        document.getElementById('card-container').appendChild(overlay);
+    },
+    
+    closeCorrection: function() {
+        // Re-queue current word to end
+        State.queue.push(State.queue[State.currentIndex]);
+        // Move to next
+        State.currentIndex++;
+        this.render();
+    },
+
+    checkMCQ: function(btn, guess, actual) {
+        if(State.isPaused) return;
+        if(guess === actual) {
+            btn.classList.add('correct');
+            State.isPaused = true;
+            setTimeout(() => { State.isPaused = false; this.next(10); }, 400);
+        } else {
+            btn.classList.add('wrong');
+            State.isPaused = true;
+            setTimeout(() => { State.isPaused = false; this.fail(); }, 400);
+        }
+    },
+
+    checkInput: function(actual) {
+        if(State.isPaused) return;
+        const inp = document.getElementById('inp-guess');
+        const userVal = inp.value.trim().toLowerCase();
+        const fullTarget = actual.toLowerCase();
+        const nounTarget = actual.replace(/^(der|die|das)\s+/i, '').toLowerCase();
+
+        if(userVal === fullTarget || userVal === nounTarget) {
+            inp.style.borderColor = '#16a34a';
+            inp.style.backgroundColor = '#dcfce7';
+            State.isPaused = true;
+            setTimeout(() => { State.isPaused = false; this.next(15); }, 400);
+        } else {
+            inp.style.borderColor = '#ef4444';
+            inp.style.backgroundColor = '#fee2e2';
+            inp.classList.add('wrong');
+            State.isPaused = true;
+            setTimeout(() => { State.isPaused = false; this.fail(); }, 600);
+        }
+    },
+
+    moveLetter: function(btn) {
+        document.getElementById('scramble-slots').appendChild(btn);
+    },
+
+    resetScramble: function() {
+        document.getElementById('card-container').innerHTML = this._currentScrambleHTML;
+    },
+
+    checkScramble: function(target) {
+        if(State.isPaused) return;
+        const slots = document.getElementById('scramble-slots');
+        const guess = Array.from(slots.children).map(b => b.textContent).join('');
+        if(guess === target) {
+            this.next(10);
+        } else {
+            slots.classList.add('wrong');
+            State.isPaused = true;
+            setTimeout(() => {
+                slots.classList.remove('wrong');
+                State.isPaused = false;
+                this.resetScramble();
+                this.fail();
+            }, 500);
+        }
+    }
+};
+
+/* --- GAME OVER CONTROLLER --- */
+const GameOver = {
+    start: function() {
+        const overlay = document.getElementById('game-over-overlay');
+        const msg = document.getElementById('revive-msg');
+        const btn = document.getElementById('btn-revive');
+        
+        overlay.classList.remove('hidden');
+        msg.textContent = '';
+        
+        if(State.xp < 50) {
+            btn.disabled = true;
+            msg.textContent = "Not enough XP to revive (Need 50).";
+        } else {
+            btn.disabled = false;
+            msg.textContent = "";
+        }
+    },
+    
+    revive: function() {
+        if(State.xp >= 50) {
+            State.saveXP(-50);
+            State.hearts = 3;
+            document.getElementById('game-over-overlay').classList.add('hidden');
+            // Show correction for the one that killed them, then move on
+            const currentCard = State.queue[State.currentIndex];
+            Game.showCorrection(currentCard);
+        }
+    }
+};
+
+/* --- BAKERY MINIGAME --- */
+const Bakery = {
+    timer: null, progress: 0, isBaking: false,
+    start: function() { document.getElementById('bakery-overlay').classList.remove('hidden'); this.renderIntro(); },
+    renderIntro: function() {
+        document.getElementById('bakery-game-area').innerHTML = `
+            <div style="font-size:4rem; margin-bottom:20px;">👨‍🍳</div>
+            <h2>Level Complete!</h2><p style="margin-bottom:32px; opacity:0.8;">Bonus: Bake a Pretzel!</p>
+            <button class="btn btn-primary" style="max-width:200px; background:#ea580c; border-color:#9a3412;" onclick="Bakery.renderOven()">Start Baking</button>`;
+    },
+    renderOven: function() {
+        this.progress = 0; this.isBaking = false;
+        document.getElementById('bakery-game-area').innerHTML = `
+            <div style="width:200px; height:200px; border-radius:50%; background:#000; border:8px solid #444; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;">
+                <div id="oven-glow" style="position:absolute; inset:0; background:orange; opacity:0; transition:opacity 0.2s;"></div>
+                <div id="pretzel-vis" style="font-size:5rem; position:relative; z-index:10;">🥨</div>
+            </div>
+            <div style="width:80%; height:20px; background:#444; margin-top:20px; border-radius:10px; overflow:hidden; position:relative;">
+                <div style="position:absolute; left:75%; width:15%; height:100%; background:rgba(255,255,255,0.3);"></div>
+                <div id="heat-bar" style="width:0%; height:100%; background:linear-gradient(to right, yellow, orange, red);"></div>
+            </div>
+            <button id="bake-btn" style="width:120px; height:120px; border-radius:50%; background:#ea580c; border:none; border-bottom:8px solid #9a3412; color:white; font-weight:bold; font-size:1.2rem; margin-top:40px; cursor:pointer;">HOLD</button>`;
+        const btn = document.getElementById('bake-btn'); const bar = document.getElementById('heat-bar');
+        const glow = document.getElementById('oven-glow'); const vis = document.getElementById('pretzel-vis');
+        const tick = () => {
+            this.progress += 1.5; bar.style.width = Math.min(this.progress, 100) + '%';
+            if(this.progress > 0) glow.style.opacity = this.progress/200 + 0.2;
+            if(this.progress > 70) vis.style.filter = "sepia(1) brightness(1.2)";
+            if(this.progress > 90) vis.style.filter = "brightness(0.2)";
+            if(this.progress >= 100) this.end();
+        };
+        const down = (e) => { e.preventDefault(); if(this.isBaking) return; this.isBaking = true; this.timer = setInterval(tick, 30); };
+        const up = (e) => { e.preventDefault(); if(!this.isBaking) return; this.end(); };
+        btn.addEventListener('mousedown', down); btn.addEventListener('touchstart', down);
+        btn.addEventListener('mouseup', up); btn.addEventListener('touchend', up);
+    },
+    end: function() {
+        clearInterval(this.timer); this.isBaking = false;
+        let bonus = 100; let msg = "Raw!";
+        if(this.progress >= 75 && this.progress <= 90) { bonus = 500; msg = "PERFECT!"; } 
+        else if(this.progress > 90) { bonus = 50; msg = "Burnt!"; }
+        State.saveXP(bonus);
+        document.getElementById('bakery-game-area').innerHTML = `
+            <div style="font-size:5rem; margin-bottom:16px;">${bonus > 100 ? '😋' : '😬'}</div>
+            <h2>${msg}</h2><h1 style="color:#ea580c; font-size:3rem; margin:16px 0;">+${bonus} XP</h1>
+            <button class="btn btn-primary" onclick="App.goHome()">Done</button>`;
+    }
+};
+
+// Start
+window.onload = () => App.init();
+</script>
+</body>
+</html>
